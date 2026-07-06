@@ -119,14 +119,15 @@
           <h2>6. API 配置</h2>
         </div>
         <div class="section-content">
-          <p>要使用知识问答功能，需要配置 DeepSeek API Key。</p>
+          <p>要使用知识问答功能，需要配置智谱 AI API Key。</p>
           <div class="feature-card">
             <span class="feature-icon">🔑</span>
             <div class="feature-info">
               <h3>配置步骤</h3>
               <ol>
                 <li>复制 <code>.env</code> 文件</li>
-                <li>将 <code>VITE_DEEPSEEK_API_KEY</code> 设置为您的 API Key</li>
+                <li>将 <code>VITE_ZHIPU_API_KEY_ID</code> 设置为您的 API Key ID</li>
+                <li>将 <code>VITE_ZHIPU_API_KEY</code> 设置为您的 API Key</li>
                 <li>重启开发服务器</li>
               </ol>
             </div>
@@ -142,9 +143,26 @@
 
 <style scoped>
 .manual-page {
-  min-height: calc(100vh - 70px);
-  background: linear-gradient(180deg, #E8F4FD 0%, #F5F9FF 100%);
+  min-height: 100vh;
   padding: 24px;
+  position: relative;
+}
+
+.manual-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.manual-container {
+  position: relative;
+  z-index: 1;
 }
 
 .manual-container {

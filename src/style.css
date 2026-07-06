@@ -1,15 +1,15 @@
 :root {
-  --sky-blue: #4A90E2;
-  --sunshine-yellow: #F5A623;
+  --forest-green: #55A84B;
+  --sunshine-yellow: #FFC832;
   --cloud-white: #FFFFFF;
-  --light-sky: #E8F4FD;
+  --light-green: rgba(139, 195, 74, 0.15);
   --grass-green: #7ED321;
   --text-dark: #333333;
   --text-medium: #666666;
-  --bg-primary: #E8F4FD;
+  --bg-primary: #F8FFF5;
   --bg-secondary: #FFFFFF;
-  --bg-tertiary: #F5F9FF;
-  --border-color: #D4E4F7;
+  --bg-tertiary: #F0F9E8;
+  --border-color: #C8E6C9;
 }
 
 * {
@@ -18,7 +18,8 @@
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   background: var(--bg-primary);
   color: var(--text-dark);
@@ -66,37 +67,85 @@ img {
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-5px); }
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 166, 35, 0.4); }
-  50% { box-shadow: 0 0 20px 10px rgba(245, 166, 35, 0.2); }
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 166, 35, 0.4);
+  }
+
+  50% {
+    box-shadow: 0 0 20px 10px rgba(245, 166, 35, 0.2);
+  }
 }
 
 @keyframes rainbow {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 100% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+
+  100% {
+    background-position: 100% 50%;
+  }
 }
 
 @keyframes cloud-float {
-  0% { transform: translateX(0); }
-  50% { transform: translateX(10px); }
-  100% { transform: translateX(0); }
+  0% {
+    transform: translateX(0);
+  }
+
+  50% {
+    transform: translateX(10px);
+  }
+
+  100% {
+    transform: translateX(0);
+  }
 }
 
 @keyframes sun-rise {
-  0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
+  0% {
+    transform: translateY(100vh) scale(0.5);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
 }
 
 @keyframes cloud-gather {
-  0% { opacity: 0; transform: scale(0.8) translateY(20px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0% {
+    opacity: 0;
+    transform: scale(0.8) translateY(20px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 @keyframes fade-in-up {
-  0% { opacity: 0; transform: translateY(20px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

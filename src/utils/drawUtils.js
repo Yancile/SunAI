@@ -1,3 +1,5 @@
+import { translateClassName } from './translateUtils'
+
 const COLORS = ['#FF3B30', '#FF9500', '#FFCC00', '#34C759', '#007AFF', '#5856D6', '#AF52DE', '#FF2D55']
 
 export function drawDetections(ctx, detections, offsetX = 0, offsetY = 0, scale = 1) {
@@ -13,7 +15,7 @@ export function drawDetections(ctx, detections, offsetX = 0, offsetY = 0, scale 
     ctx.lineWidth = 2
     ctx.strokeRect(dx, dy, dw, dh)
 
-    const text = `${pred.class} ${(pred.score * 100).toFixed(1)}%`
+    const text = `${translateClassName(pred.class)} ${(pred.score * 100).toFixed(1)}%`
     ctx.fillStyle = color
     ctx.font = '14px Arial'
     const tw = ctx.measureText(text).width
@@ -29,7 +31,7 @@ export function drawClassification(ctx, predictions, imageWidth, imageHeight) {
   
   predictions.forEach((pred, idx) => {
     const y = 30 + idx * 25
-    ctx.fillText(`${idx + 1}. ${pred.className} (${(pred.probability * 100).toFixed(1)}%)`, 10, y)
+    ctx.fillText(`${idx + 1}. ${translateClassName(pred.className)} (${(pred.probability * 100).toFixed(1)}%)`, 10, y)
   })
 }
 

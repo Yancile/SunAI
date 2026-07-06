@@ -121,9 +121,26 @@ const stats = reactive({
 
 <style scoped>
 .profile-page {
-  min-height: calc(100vh - 70px);
-  background: linear-gradient(180deg, #E8F4FD 0%, #F5F9FF 100%);
+  min-height: 100vh;
   padding: 24px;
+  position: relative;
+}
+
+.profile-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.profile-container {
+  position: relative;
+  z-index: 1;
 }
 
 .profile-container {

@@ -5,7 +5,7 @@
     <div class="cloud-decoration cloud-3"></div>
     <TransitionGroup name="message">
       <MessageItem v-for="msg in messages" :key="msg.id" :message="msg"
-        @generateReport="$emit('generateReport', $event)" />
+        @generateReport="$emit('generateReport', $event)" @suggestion="$emit('suggestion', $event)" />
     </TransitionGroup>
     <div v-if="isTyping" class="typing-message">
       <MessageItem :message="{ role: 'assistant', type: 'text', isTyping: true }" />
@@ -28,7 +28,7 @@ const props = defineProps({
   }
 })
 
-defineEmits(['generateReport'])
+defineEmits(['generateReport', 'suggestion'])
 
 const listRef = ref(null)
 
@@ -45,7 +45,9 @@ watch(() => props.messages.length, async () => {
   flex: 1;
   overflow-y: auto;
   padding: 16px;
-  background: linear-gradient(180deg, #E8F4FD 0%, #F5F9FF 100%);
+  background: linear-gradient(180deg,
+      color-mix(in srgb, #E8F4FD 50%, transparent) -50%,
+      color-mix(in srgb, #F5F9FF 50%, transparent) 50%);
   position: relative;
 }
 

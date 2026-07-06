@@ -1,7 +1,8 @@
 <template>
   <div :class="['message-item', { 'is-user': message.role === 'user', 'animate-in': message.animate }]">
     <div class="message-avatar">
-      {{ message.role === 'user' ? '👤' : '🤖' }}
+      <img v-if="message.role !== 'user'" src="/sun.jpg" alt="Sunny" class="avatar-img" />
+      <span v-else>👤</span>
     </div>
     <div class="message-content">
       <div v-if="message.type === 'text'" :class="['text-message', { 'user-bubble': message.role === 'user' }]"
@@ -9,34 +10,46 @@
       <div v-else-if="message.type === 'image'" class="image-message">
         <div class="image-container">
           <img :src="message.imageUrl" alt="上传的图片" />
-          <canvas v-if="message.detections?.length" :ref="canvasRef" class="detection-canvas"></canvas>
+          <canvas v-if="message.detections?.length" ref="imageCanvasRef" class="detection-canvas"></canvas>
         </div>
         <div v-if="message.predictions?.length" class="knowledge-card">
           <div class="card-ribbon"></div>
           <h4>🔍 识别结果</h4>
+          <p class="recognition-desc">我觉得这可能是：</p>
           <div class="tags-container">
             <div v-for="(pred, idx) in message.predictions" :key="idx" class="tag-item"
               :style="{ backgroundColor: getTagColor(idx) }">
-              <span class="tag-icon">🏷️</span>
-              <span class="tag-name">{{ pred.className }}</span>
-              <span class="tag-score">{{ (pred.probability * 100).toFixed(1) }}%</span>
+              <span class="tag-icon">{{ getClassificationIcon(pred.className) }}</span>
+              <span class="tag-name">{{ pred.chineseName || translateClassName(pred.className) }}</span>
+              <span class="tag-score">置信度 {{ (pred.probability * 100).toFixed(1) }}%</span>
             </div>
+          </div>
+          <div class="recognition-tips">
+            💡 提示：置信度越高，识别结果越准确
           </div>
         </div>
       </div>
       <div v-else-if="message.type === 'video'" class="video-message">
-        <div class="video-container">
-          <video :src="message.videoUrl" controls class="video-player"></video>
-          <canvas v-if="message.detections?.length" :ref="canvasRef" class="detection-canvas"></canvas>
+        <div class="video-controls">
+          <button @click="toggleVideoPlay">
+            {{ isVideoPlaying ? '⏸️ 暂停' : '▶️ 播放' }}
+          </button>
         </div>
-        <div v-if="message.detections?.length" class="knowledge-card">
+        <div class="canvas-container">
+          <video ref="videoVideoRef" :src="message.videoUrl" muted playsinline
+            style="display: none; width: 400px; height: 300px;" @loadeddata="onVideoLoaded" @timeupdate="onVideoFrame"
+            @ended="onVideoEnded"></video>
+          <canvas ref="videoCanvasRef" width="400" height="300" class="video-canvas"
+            style="border:1px solid #eee; background:#f9f9f9;"></canvas>
+        </div>
+        <div v-if="message.objectCounter && Object.keys(message.objectCounter).length > 0" class="knowledge-card">
           <div class="card-ribbon"></div>
           <h4>🎬 检测到的物体</h4>
           <div class="tags-container">
             <div v-for="(det, idx) in message.detections" :key="idx" class="tag-item"
               :style="{ backgroundColor: getTagColor(idx) }">
               <span class="tag-dot" :style="{ backgroundColor: getColor(idx) }"></span>
-              <span class="tag-name">{{ det.class }}</span>
+              <span class="tag-name">{{ translateClassName(det.class) }}</span>
               <span class="tag-score">{{ (det.score * 100).toFixed(1) }}%</span>
             </div>
           </div>
@@ -47,8 +60,8 @@
       </div>
       <div v-else-if="message.type === 'camera'" class="camera-message">
         <div class="camera-container">
-          <video ref="videoRef" autoplay playsinline muted class="camera-video"></video>
-          <canvas ref="canvasRef" class="detection-canvas"></canvas>
+          <video ref="cameraVideoRef" autoplay playsinline muted class="camera-video"></video>
+          <canvas ref="cameraCanvasRef" class="detection-canvas"></canvas>
         </div>
         <div v-if="message.detections?.length" class="knowledge-card">
           <div class="card-ribbon"></div>
@@ -57,7 +70,7 @@
             <div v-for="(det, idx) in message.detections" :key="idx" class="tag-item"
               :style="{ backgroundColor: getTagColor(idx) }">
               <span class="tag-dot" :style="{ backgroundColor: getColor(idx) }"></span>
-              <span class="tag-name">{{ det.class }}</span>
+              <span class="tag-name">{{ translateClassName(det.class) }}</span>
               <span class="tag-score">{{ (det.score * 100).toFixed(1) }}%</span>
             </div>
           </div>
@@ -78,24 +91,67 @@
         <span class="typing-dot"></span>
         <span class="typing-dot"></span>
       </div>
+      <div v-if="message.role === 'assistant' && !message.isTyping" class="suggestion-section">
+        <span class="suggestion-label">💡 猜你想问：</span>
+        <div class="suggestion-tags">
+          <button v-for="tag in suggestionTags" :key="tag.label" class="suggestion-tag"
+            @click="$emit('suggestion', tag)">
+            <span class="tag-icon">{{ tag.icon }}</span>
+            <span class="tag-text">{{ tag.label }}</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
-<script setup>import { ref, watch, nextTick } from 'vue';
+<script setup>import { ref, watch, nextTick, onUnmounted } from 'vue';
 import { renderMarkdown } from '../utils/markdownRenderer';
 import { drawDetections, drawImageToCanvas } from '../utils/drawUtils';
+import { translateClassName } from '../utils/translateUtils';
+import { detectObjects, loadModel as loadVideoModel } from '../models/videoModel';
 const props = defineProps({
   message: {
     type: Object,
     required: true
   }
 });
-defineEmits(['generateReport']);
-const canvasRef = ref(null);
-const videoRef = ref(null);
+defineEmits(['generateReport', 'suggestion']);
+const imageCanvasRef = ref(null);
+const videoCanvasRef = ref(null);
+const cameraCanvasRef = ref(null);
+const videoVideoRef = ref(null);
+const cameraVideoRef = ref(null);
+let isVideoModelLoaded = false;
+const isVideoPlaying = ref(false);
 const COLORS = ['#F5A623', '#4A90E2', '#7ED321', '#FF6B9D', '#C084FC', '#4FD1C5'];
 const TAG_COLORS = ['#FFE4E1', '#E6E6FA', '#E0FFE0', '#FFF3E0', '#E3F2FD', '#FCE4EC'];
+const objectCounter = ref(props.message.objectCounter || {});
+
+
+
+function getClassificationIcon(className) {
+  const lowerName = className.toLowerCase();
+  if (lowerName.includes('person')) return '👤';
+  if (lowerName.includes('cat') || lowerName.includes('dog') || lowerName.includes('bird')) return '🐾';
+  if (lowerName.includes('car') || lowerName.includes('bus') || lowerName.includes('bicycle')) return '🚗';
+  if (lowerName.includes('tree') || lowerName.includes('flower') || lowerName.includes('plant')) return '🌿';
+  if (lowerName.includes('mountain') || lowerName.includes('lake') || lowerName.includes('sea')) return '🏞️';
+  if (lowerName.includes('house') || lowerName.includes('building')) return '🏠';
+  if (lowerName.includes('book') || lowerName.includes('computer') || lowerName.includes('phone')) return '📱';
+  if (lowerName.includes('food') || lowerName.includes('fruit') || lowerName.includes('cake')) return '🍎';
+  if (lowerName.includes('sun') || lowerName.includes('cloud') || lowerName.includes('sky')) return '☀️';
+  return '🏷️';
+}
+
+const suggestionTags = [
+  { icon: '🔍', label: '图片识别', type: 'image' },
+  { icon: '🎬', label: '视频分析', type: 'video' },
+  { icon: '📹', label: '扫描', type: 'camera' },
+  { icon: '🤖', label: '什么是机器学习', type: 'text', content: '什么是机器学习？' },
+  { icon: '📝', label: '生成复习计划', type: 'text', content: '帮我生成一个学习复习计划' },
+  { icon: '💡', label: '更多功能', type: 'text', content: '还有什么功能？' }
+];
 const renderedContent = props.message.content ? renderMarkdown(props.message.content) : '';
 function getColor(idx) {
   return COLORS[idx % COLORS.length];
@@ -104,10 +160,10 @@ function getTagColor(idx) {
   return TAG_COLORS[idx % TAG_COLORS.length];
 }
 watch(() => props.message.detections, async (detections) => {
-  if (!detections || !detections.length || !canvasRef.value)
+  if (!detections || !detections.length || !imageCanvasRef.value)
     return;
   await nextTick();
-  const canvas = canvasRef.value;
+  const canvas = imageCanvasRef.value;
   const ctx = canvas.getContext('2d');
   const imageContainer = canvas.parentElement;
   canvas.width = imageContainer.clientWidth;
@@ -115,10 +171,10 @@ watch(() => props.message.detections, async (detections) => {
   drawDetections(ctx, detections);
 }, { deep: true });
 watch(() => props.message.imageUrl, async (url) => {
-  if (!url || !canvasRef.value)
+  if (!url || !imageCanvasRef.value)
     return;
   await nextTick();
-  const canvas = canvasRef.value;
+  const canvas = imageCanvasRef.value;
   const ctx = canvas.getContext('2d');
   const img = new Image();
   img.onload = () => {
@@ -128,6 +184,149 @@ watch(() => props.message.imageUrl, async (url) => {
     drawImageToCanvas(ctx, img, canvas.width, canvas.height);
   };
   img.src = url;
+});
+
+async function onVideoFrame() {
+  console.log('timeupdate 触发');
+  console.log('videoVideoRef.value:', videoVideoRef.value);
+  console.log('videoCanvasRef.value:', videoCanvasRef.value);
+  console.log('props.message.type:', props.message.type);
+  if (!videoVideoRef.value || !videoCanvasRef.value || props.message.type !== 'video') {
+    console.log('视频或画布未准备好');
+    return;
+  }
+
+  const video = videoVideoRef.value;
+  const canvas = videoCanvasRef.value;
+  const ctx = canvas.getContext('2d');
+
+  if (!isVideoModelLoaded) {
+    console.log('模型未加载，正在加载...');
+    try {
+      const result = await loadVideoModel();
+      if (!result.success) {
+        console.error('模型加载失败:', result.message);
+        return;
+      }
+      isVideoModelLoaded = true;
+      console.log('模型加载成功');
+    } catch (e) {
+      console.error('模型加载异常:', e);
+      return;
+    }
+  }
+
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  try {
+    const result = await detectObjects(video);
+    const valid = result.success ? result.detections.filter(item => item.score > 0.5) : [];
+    console.log(`检测到物体数量: ${valid.length}`);
+
+    const colors = ['#FF3B30', '#FF9500', '#FFCC00', '#34C759', '#007AFF', '#5856D6', '#AF52DE', '#FF2D55'];
+
+    valid.forEach((pred, idx) => {
+      const color = colors[idx % colors.length];
+      const [x, y, w, h] = pred.bbox;
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, h);
+
+      const text = `${translateClassName(pred.class)} ${(pred.score * 100).toFixed(1)}%`;
+      ctx.fillStyle = color;
+      const tw = ctx.measureText(text).width;
+      ctx.fillRect(x, y - 24, tw + 8, 20);
+      ctx.fillStyle = '#fff';
+      ctx.font = '14px Arial';
+      ctx.fillText(text, x + 4, y - 6);
+    });
+
+    if (valid.length > 0) {
+      valid.forEach(det => {
+        const className = det.class;
+        if (objectCounter.value[className]) {
+          objectCounter.value[className]++;
+        } else {
+          objectCounter.value[className] = 1;
+        }
+      });
+
+      const uniqueDetections = valid.filter((det, idx, self) =>
+        idx === self.findIndex(d => d.class === det.class)
+      );
+      props.message.detections = uniqueDetections;
+      props.message.objectCounter = { ...objectCounter.value };
+    }
+  } catch (e) {
+    console.error('Video detection error:', e);
+  }
+}
+
+function onVideoLoaded() {
+  console.log('视频加载完成');
+  console.log('onVideoLoaded - videoVideoRef.value:', videoVideoRef.value);
+  console.log('onVideoLoaded - videoCanvasRef.value:', videoCanvasRef.value);
+  if (props.message) {
+    props.message.videoLoaded = true;
+  }
+  if (videoVideoRef.value && videoCanvasRef.value) {
+    const video = videoVideoRef.value;
+    const canvas = videoCanvasRef.value;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    console.log('视频第一帧已绘制到Canvas');
+  } else {
+    console.error('onVideoLoaded - video或canvas为null');
+  }
+}
+
+function onVideoEnded() {
+  console.log('视频播放结束');
+  isVideoPlaying.value = false;
+  console.log('物体统计结果:', objectCounter.value);
+}
+
+function toggleVideoPlay() {
+  console.log('toggleVideoPlay - videoVideoRef.value:', videoVideoRef.value);
+  console.log('toggleVideoPlay - videoCanvasRef.value:', videoCanvasRef.value);
+  if (!videoVideoRef.value) {
+    console.error('toggleVideoPlay - videoVideoRef.value为null');
+    return;
+  }
+  const video = videoVideoRef.value;
+
+  if (video.paused) {
+    video.play().then(() => {
+      isVideoPlaying.value = true;
+      console.log('视频播放开始');
+    }).catch(err => {
+      console.error('视频播放失败:', err);
+    });
+  } else {
+    video.pause();
+    isVideoPlaying.value = false;
+    console.log('视频已暂停');
+  }
+}
+
+watch(() => props.message.videoUrl, async () => {
+  await nextTick();
+});
+
+onUnmounted(() => {
+  if (videoVideoRef.value) {
+    videoVideoRef.value.pause();
+    videoVideoRef.value.src = '';
+    videoVideoRef.value.load();
+  }
+  if (cameraVideoRef.value) {
+    cameraVideoRef.value.pause();
+    const stream = cameraVideoRef.value.srcObject;
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+    }
+  }
 });
 </script>
 
@@ -139,39 +338,44 @@ watch(() => props.message.imageUrl, async (url) => {
 }
 
 .message-item.animate-in {
-  animation: message-appear 0.4s ease-out;
+  animation: message-fly-in-left 0.5s ease-out;
 }
 
 .message-item.animate-in.is-user {
   animation: message-fly-in-right 0.4s ease-out;
 }
 
-@keyframes message-appear {
+@keyframes message-fly-in-left {
   0% {
     opacity: 0;
-    transform: scale(0.8) translateY(10px);
+    transform: translateX(-50px);
   }
 
-  50% {
-    opacity: 0.8;
-    transform: scale(1.02) translateY(-2px);
+  60% {
+    opacity: 0.9;
+    transform: translateX(5px);
   }
 
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translateX(0);
   }
 }
 
 @keyframes message-fly-in-right {
   0% {
     opacity: 0;
-    transform: translateX(50px) translateY(10px);
+    transform: translateX(50px);
+  }
+
+  60% {
+    opacity: 0.9;
+    transform: translateX(-5px);
   }
 
   100% {
     opacity: 1;
-    transform: translateX(0) translateY(0);
+    transform: translateX(0);
   }
 }
 
@@ -180,23 +384,32 @@ watch(() => props.message.imageUrl, async (url) => {
 }
 
 .message-avatar {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 20px;
   flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  background: transparent;
 }
 
 .message-item:not(.is-user) .message-avatar {
-  background: #4A90E2;
+  background: rgba(255, 255, 255, 0.8);
 }
 
 .message-item.is-user .message-avatar {
   background: #F5A623;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .message-content {
@@ -215,7 +428,7 @@ watch(() => props.message.imageUrl, async (url) => {
 .message-item:not(.is-user) .text-message {
   background: #FFFFFF;
   color: #333333;
-  border-radius: 20px 20px 20px 6px;
+  border-radius: 20px;
   animation: cloud-form 0.5s ease-out;
 }
 
@@ -238,20 +451,9 @@ watch(() => props.message.imageUrl, async (url) => {
 }
 
 .message-item.is-user .text-message {
-  background: #4A90E2;
+  background: #F5A623;
   color: #FFFFFF;
-  border-radius: 20px 20px 6px 20px;
-}
-
-.message-item.is-user .text-message::after {
-  content: '';
-  position: absolute;
-  right: -8px;
-  bottom: 8px;
-  width: 12px;
-  height: 12px;
-  background: #4A90E2;
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  border-radius: 20px;
 }
 
 .text-message :deep(pre) {
@@ -267,7 +469,7 @@ watch(() => props.message.imageUrl, async (url) => {
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 13px;
-  color: #4A90E2;
+  color: #F5A623;
 }
 
 .text-message :deep(pre code) {
@@ -277,7 +479,7 @@ watch(() => props.message.imageUrl, async (url) => {
 }
 
 .text-message :deep(a) {
-  color: #4A90E2;
+  color: #F5A623;
 }
 
 .text-message :deep(ul),
@@ -296,10 +498,10 @@ watch(() => props.message.imageUrl, async (url) => {
 .video-container,
 .camera-container {
   position: relative;
-  max-width: 400px;
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background: #000;
 }
 
 .image-container img {
@@ -308,10 +510,26 @@ watch(() => props.message.imageUrl, async (url) => {
   display: block;
 }
 
-.video-player {
-  width: 100%;
-  max-width: 400px;
+.video-canvas {
   display: block;
+}
+
+.canvas-container {
+  position: relative;
+  display: inline-block;
+}
+
+.video-controls {
+  margin: 15px 0;
+}
+
+.video-controls button {
+  padding: 8px 16px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
 }
 
 .camera-video {
@@ -345,13 +563,19 @@ watch(() => props.message.imageUrl, async (url) => {
   left: 0;
   right: 0;
   height: 4px;
-  background: #F5A623;
 }
 
 .knowledge-card h4 {
-  margin: 0 0 12px 0;
+  margin: 0 0 8px 0;
   font-size: 15px;
   color: #333333;
+}
+
+.recognition-desc {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  color: #666666;
+  line-height: 1.5;
 }
 
 .tags-container {
@@ -387,6 +611,15 @@ watch(() => props.message.imageUrl, async (url) => {
 .tag-score {
   color: #666666;
   font-size: 12px;
+}
+
+.recognition-tips {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(245, 166, 35, 0.3);
+  font-size: 12px;
+  color: #888888;
+  text-align: center;
 }
 
 .report-btn {
@@ -479,5 +712,52 @@ watch(() => props.message.imageUrl, async (url) => {
     transform: scale(1);
     opacity: 1;
   }
+}
+
+.suggestion-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(245, 166, 35, 0.3);
+}
+
+.suggestion-label {
+  font-size: 13px;
+  color: #666666;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.suggestion-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.suggestion-tag {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(245, 166, 35, 0.3);
+  border-radius: 16px;
+  color: #555555;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 12px;
+}
+
+.suggestion-tag:hover {
+  background: rgba(245, 166, 35, 0.15);
+  border-color: #F5A623;
+  transform: translateY(-1px);
+}
+
+.suggestion-tag .tag-icon {
+  font-size: 12px;
+}
+
+.suggestion-tag .tag-text {
+  font-weight: 500;
 }
 </style>

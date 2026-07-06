@@ -25,7 +25,7 @@
         </button>
       </div>
       <div class="input-wrapper">
-        <input type="text" v-model="inputText" class="message-input" :placeholder="placeholderText"
+        <input type="text" v-model="inputText" class="message-input" placeholder="输入你的问题"
           @keydown.enter="sendMessage" />
         <button class="send-btn" :disabled="!inputText.trim()" @click="sendMessage">
           <svg class="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -41,7 +41,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 
 defineProps({
   cameraActive: {
@@ -57,17 +57,6 @@ const imageInput = ref(null)
 const videoInput = ref(null)
 const currentUploadType = ref('')
 
-const placeholders = [
-  '今天想学点什么？☀️',
-  '随时向我提问吧~',
-  '有什么我可以帮助你的？',
-  '输入你的问题...',
-]
-
-const placeholderText = computed(() => {
-  return placeholders[Math.floor(Math.random() * placeholders.length)]
-})
-
 function triggerFileUpload(type) {
   currentUploadType.value = type
   if (type === 'image') {
@@ -81,13 +70,23 @@ function handleFileUpload(event) {
   const file = event.target.files?.[0]
   if (!file) return
 
+  let uploadType = currentUploadType.value
+  if (!uploadType) {
+    if (file.type.startsWith('image/')) {
+      uploadType = 'image'
+    } else if (file.type.startsWith('video/')) {
+      uploadType = 'video'
+    }
+  }
+
   emit('upload', {
-    type: currentUploadType.value,
+    type: uploadType,
     file: file,
     url: URL.createObjectURL(file)
   })
 
   event.target.value = ''
+  currentUploadType.value = ''
 }
 
 function sendMessage() {
@@ -105,29 +104,16 @@ function sendMessage() {
 }
 
 .input-container {
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 25px;
-  padding: 12px 16px;
-  box-shadow: 0 4px 20px rgba(74, 144, 226, 0.15);
-  position: relative;
-}
-
-.input-container::before {
-  content: '';
-  position: absolute;
-  top: -2px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60%;
-  height: 4px;
-  background: rgba(74, 144, 226, 0.1);
-  border-radius: 2px;
+  padding: 16px 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
 }
 
 .input-tools {
   display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 12px;
+  margin-bottom: 12px;
   padding-left: 4px;
 }
 
@@ -138,7 +124,7 @@ function sendMessage() {
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 2px solid #E8F4FD;
+  border: 2px solid rgba(245, 166, 35, 0.3);
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.3s;
@@ -151,15 +137,12 @@ function sendMessage() {
 }
 
 .tool-btn:hover {
-  border-color: #4A90E2;
+  border-color: #F5A623;
+  background: rgba(245, 166, 35, 0.1);
 }
 
 .tool-btn:hover .tool-icon {
-  color: #4A90E2;
-}
-
-.camera-btn {
-  border-color: #E8F4FD;
+  color: #F5A623;
 }
 
 .camera-btn.active {
@@ -191,10 +174,10 @@ function sendMessage() {
 
 .message-input {
   flex: 1;
-  padding: 12px 20px;
-  background: #E8F4FD;
-  border: none;
-  border-radius: 20px;
+  padding: 14px 20px;
+  background: rgba(245, 245, 245, 0.8);
+  border: 1px solid rgba(200, 200, 200, 0.3);
+  border-radius: 25px;
   color: #333333;
   font-size: 14px;
   outline: none;
@@ -206,8 +189,8 @@ function sendMessage() {
 }
 
 .message-input:focus {
-  background: #F0F8FF;
-  box-shadow: inset 0 0 0 2px rgba(74, 144, 226, 0.2);
+  background: #FFFFFF;
+  border-color: rgba(245, 166, 35, 0.4);
 }
 
 .send-btn {
