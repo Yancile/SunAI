@@ -1,5 +1,5 @@
 <template>
-  <div class="app">
+  <div class="app" :style="{ backgroundImage: `url(${chatStore.backgroundImage})` }">
     <NavBar @collapse-change="handleCollapseChange" />
     <main class="main-content" :class="{ 'nav-collapsed': isNavCollapsed }">
       <router-view />
@@ -10,6 +10,7 @@
 <script setup>
 import { ref } from 'vue'
 import NavBar from './components/NavBar.vue'
+import { chatStore } from './stores/chatStore'
 
 const isNavCollapsed = ref(false)
 
@@ -21,8 +22,10 @@ const handleCollapseChange = (collapsed) => {
 <style scoped>
 .app {
   min-height: 100vh;
-  background: url('/backgroud.jpeg') no-repeat center center fixed;
   background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-attachment: fixed;
   display: flex;
   flex-direction: row;
 }
@@ -43,7 +46,5 @@ body,
 html {
   margin: 0;
   padding: 0;
-  background: url('/backgroud.jpeg') no-repeat center center fixed;
-  background-size: cover;
 }
 </style>

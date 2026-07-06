@@ -12,6 +12,11 @@ const routes = [
     component: () => import('../views/Manual.vue')
   },
   {
+    path: '/efficiency',
+    name: 'efficiency',
+    component: () => import('../views/Efficiency.vue')
+  },
+  {
     path: '/settings',
     name: 'settings',
     component: () => import('../views/Settings.vue')

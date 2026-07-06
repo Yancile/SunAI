@@ -426,9 +426,12 @@ onUnmounted(() => {
 }
 
 .message-item:not(.is-user) .text-message {
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: #333333;
   border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
   animation: cloud-form 0.5s ease-out;
 }
 
@@ -451,9 +454,12 @@ onUnmounted(() => {
 }
 
 .message-item.is-user .text-message {
-  background: #F5A623;
+  background: rgba(245, 166, 35, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   color: #FFFFFF;
   border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .text-message :deep(pre) {
@@ -548,13 +554,16 @@ onUnmounted(() => {
 }
 
 .knowledge-card {
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-radius: 16px;
   margin-top: 12px;
   padding: 16px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
   position: relative;
   overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.6);
 }
 
 .card-ribbon {
@@ -674,9 +683,12 @@ onUnmounted(() => {
   display: flex;
   gap: 6px;
   padding: 16px 20px;
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-radius: 20px 20px 20px 6px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
 .typing-dot {

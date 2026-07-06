@@ -133,7 +133,6 @@ const stats = reactive({
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.5);
   pointer-events: none;
   z-index: 0;
 }
@@ -144,7 +143,7 @@ const stats = reactive({
 }
 
 .profile-container {
-  max-width: 600px;
+  max-width: 70%;
   margin: 0 auto;
 }
 

@@ -1,6 +1,6 @@
 <template>
   <div class="workspace">
-    <div class="chat-container">
+    <div class="chat-container" :style="{ backgroundImage: `url(${chatStore.backgroundImage})` }">
       <div class="chat-body">
         <MessageList :messages="sessionStore.currentMessages" :isTyping="isTyping"
           @generateReport="handleGenerateReport" @suggestion="handleSuggestion" />
@@ -24,6 +24,7 @@ import { ref, onMounted, onUnmounted, watch } from 'vue'
 import MessageList from '../components/MessageList.vue'
 import InputArea from '../components/InputArea.vue'
 import CameraStream from '../components/CameraStream.vue'
+import { chatStore } from '../stores/chatStore'
 import { useSessionStore } from '../stores/sessionStore'
 import { sendMessage, generateStudyReport } from '../models/textModel'
 import { classifyImage, loadModel as loadImageModel } from '../models/imageModel'
@@ -287,8 +288,6 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: url('/backgroud.jpeg') no-repeat center center fixed;
-  background-size: cover;
   position: relative;
 }
 
@@ -315,6 +314,27 @@ onUnmounted(() => {
   max-width: 80%;
   margin: 0 auto;
   width: 100%;
+  position: relative;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-attachment: fixed;
+}
+
+.chat-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.chat-container>* {
+  position: relative;
+  z-index: 1;
 }
 
 .chat-body {

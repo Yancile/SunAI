@@ -1,5 +1,6 @@
 <template>
-  <nav class="navbar" :class="{ collapsed: isCollapsed }">
+  <nav class="navbar" :class="{ collapsed: isCollapsed }"
+    :style="{ backgroundImage: `url(${chatStore.backgroundImage})` }">
     <div class="navbar-top">
       <div class="logo">
         <span class="sun-icon">☀️</span>
@@ -57,6 +58,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSessionStore } from '../stores/sessionStore'
+import { chatStore } from '../stores/chatStore'
 
 const router = useRouter()
 
@@ -67,6 +69,7 @@ const hoveredSession = ref(null)
 
 const navItems = [
   { name: 'manual', path: '/manual', label: '使用手册', icon: '📖' },
+  { name: 'efficiency', path: '/efficiency', label: '效率与工具', icon: '🛠️' },
   { name: 'settings', path: '/settings', label: '设置', icon: '⚙️' },
   { name: 'profile', path: '/profile', label: '个人中心', icon: '👤' }
 ]
@@ -115,9 +118,10 @@ onMounted(() => {
   flex-direction: column;
   width: 240px;
   height: 100vh;
-  background: url('https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=forest%20green%20leaves%20background%2C%20soft%20sunlight%20through%20foliage%2C%20mystical%20forest%20atmosphere%2C%20dark%20green%20gradient%2C%20watercolor%20art%2C%20vertical%20wallpaper&image_size=portrait_16_9') no-repeat center center;
   background-size: cover;
-  backdrop-filter: blur(15px);
+  background-repeat: no-repeat;
+  background-position: center center;
+  backdrop-filter: blur(20px);
   box-shadow: 2px 0 20px rgba(0, 0, 0, 0.3);
   position: fixed;
   top: 0;
@@ -134,7 +138,7 @@ onMounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(85, 168, 75, 0.65);
+  background: rgb(227, 238, 244, 0.50);
   pointer-events: none;
   z-index: 0;
 }
@@ -183,7 +187,7 @@ onMounted(() => {
 .logo-text {
   font-size: 16px;
   font-weight: bold;
-  color: #fff;
+  color: black;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   white-space: nowrap;
   overflow: hidden;
@@ -195,7 +199,7 @@ onMounted(() => {
 }
 
 .collapse-btn {
-  background: rgba(255, 255, 255, 0.50);
+  background: rgb(54, 54, 55);
   border: none;
   border-radius: 50%;
   width: 32px;
@@ -209,7 +213,7 @@ onMounted(() => {
 }
 
 .collapse-btn:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(69, 67, 67, 0.25);
   transform: scale(1.1);
 }
 
@@ -229,12 +233,12 @@ onMounted(() => {
       color-mix(in srgb, #F5F9FF 50%, transparent) 50%);
   border: none;
   border-radius: 12px;
-  color: #fff;
+  color: black;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s;
-  box-shadow: 0 4px 12px rgba(245, 166, 35, 0.3);
+  box-shadow: 0 4px 12px rgba(204, 203, 201, 0.3);
 }
 
 .new-chat-btn:hover {
@@ -279,18 +283,19 @@ onMounted(() => {
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
-  color: #fff;
+  color: black;
   text-decoration: none;
   transition: all 0.3s;
   white-space: nowrap;
 }
 
 .nav-item:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(142, 135, 135, 0.1);
 }
 
 .nav-item.active {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(240, 201, 138, 0.25);
+
 }
 
 .nav-item.active::before {
@@ -343,7 +348,7 @@ onMounted(() => {
   gap: 6px;
   padding: 8px 16px;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.7);
+  color: black;
 }
 
 .history-icon {
@@ -428,7 +433,7 @@ onMounted(() => {
 .history-title-text {
   display: block;
   font-size: 13px;
-  color: #fff;
+  color: black;
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;

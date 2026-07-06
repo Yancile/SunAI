@@ -6,6 +6,7 @@ export const chatStore = reactive({
   showCamera: false,
   cameraOn: false,
   themeColor: '#8b5cf6',
+  backgroundImage: '/backgroud.jpeg',
   modelStatus: {
     text: '未加载',
     image: '未加载',
@@ -35,6 +36,10 @@ export function setCameraOn(isOn) {
 
 export function setThemeColor(color) {
   chatStore.themeColor = color
+}
+
+export function setBackgroundImage(imagePath) {
+  chatStore.backgroundImage = imagePath
 }
 
 export function setModelStatus(type, status) {
