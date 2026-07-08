@@ -3,12 +3,11 @@
     <div class="profile-container">
       <div class="profile-header">
         <div class="avatar">
-          <span class="avatar-icon">👤</span>
+          <img src="/user_img.jpg" alt="用户头像" class="avatar-image">
           <div class="avatar-ring"></div>
         </div>
         <div class="user-info">
-          <h1>学习伙伴用户</h1>
-          <p>智能学习助手使用者</p>
+          <h1>晴天娃娃</h1>
           <div class="user-badge">☀️ 活跃用户</div>
         </div>
       </div>
@@ -30,9 +29,9 @@
           <span class="stat-label">视频分析</span>
         </div>
         <div class="stat-card">
-          <span class="stat-icon">📋</span>
-          <span class="stat-value">{{ stats.reports }}</span>
-          <span class="stat-label">学习报告</span>
+          <span class="stat-icon">📷</span>
+          <span class="stat-value">{{ stats.camera }}</span>
+          <span class="stat-label">摄像头检测</span>
         </div>
       </div>
 
@@ -44,16 +43,7 @@
             <span class="menu-text">我的学习记录</span>
             <span class="menu-arrow">›</span>
           </button>
-          <button class="menu-item">
-            <span class="menu-icon">⭐</span>
-            <span class="menu-text">收藏的内容</span>
-            <span class="menu-arrow">›</span>
-          </button>
-          <button class="menu-item">
-            <span class="menu-icon">🔔</span>
-            <span class="menu-text">学习提醒</span>
-            <span class="menu-arrow">›</span>
-          </button>
+
           <button class="menu-item">
             <span class="menu-icon">📊</span>
             <span class="menu-text">学习统计</span>
@@ -75,9 +65,9 @@
             <span class="menu-text">关于我们</span>
             <span class="menu-arrow">›</span>
           </button>
-          <button class="menu-item danger">
-            <span class="menu-icon">🚪</span>
-            <span class="menu-text">退出登录</span>
+          <button class="menu-item" @click="$router.push('/')">
+            <span class="menu-icon">🏠</span>
+            <span class="menu-text">返回首页</span>
             <span class="menu-arrow">›</span>
           </button>
         </div>
@@ -87,7 +77,6 @@
         <div class="tips-header">
           <span class="tips-icon">💡</span>
           <h2>学习小贴士</h2>
-          <span class="tips-decoration">☁️</span>
         </div>
         <div class="tips-content">
           <div class="tip-item">
@@ -109,13 +98,55 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue'
+import { reactive, onMounted } from 'vue'
 
 const stats = reactive({
-  messages: 42,
-  images: 18,
-  videos: 5,
-  reports: 3
+  messages: 0,
+  images: 0,
+  videos: 0,
+  camera: 0
+})
+
+const loadStats = () => {
+  try {
+    const sessionsData = localStorage.getItem('chat_sessions')
+    if (sessionsData) {
+      const sessions = JSON.parse(sessionsData)
+      let totalMessages = 0
+      let imageCount = 0
+      let videoCount = 0
+      let cameraCount = 0
+
+      sessions.forEach(session => {
+        const sessionData = localStorage.getItem(`chat_session_${session.id}`)
+        if (sessionData) {
+          const messages = JSON.parse(sessionData)
+          totalMessages += messages.length
+
+          messages.forEach(msg => {
+            if (msg.type === 'image' || msg.predictions) {
+              imageCount++
+            } else if (msg.type === 'video') {
+              videoCount++
+            } else if (msg.type === 'report' && msg.content && msg.content.includes('人脸检测')) {
+              cameraCount++
+            }
+          })
+        }
+      })
+
+      stats.messages = totalMessages
+      stats.images = imageCount
+      stats.videos = videoCount
+      stats.camera = cameraCount
+    }
+  } catch (e) {
+    console.error('加载统计数据失败:', e)
+  }
+}
+
+onMounted(() => {
+  loadStats()
 })
 </script>
 
@@ -152,7 +183,7 @@ const stats = reactive({
   align-items: center;
   gap: 20px;
   padding: 32px;
-  background: linear-gradient(135deg, #4A90E2 0%, #6BA3E0 100%);
+  background: #FFFFFF;
   border-radius: 20px;
   margin-bottom: 24px;
   box-shadow: 0 8px 25px rgba(74, 144, 226, 0.25);
@@ -170,15 +201,6 @@ const stats = reactive({
   background: rgba(255, 255, 255, 0.15);
   border-radius: 50%;
   filter: blur(20px);
-}
-
-.profile-header::after {
-  content: '☀️';
-  position: absolute;
-  top: 10px;
-  right: 20px;
-  font-size: 40px;
-  opacity: 0.3;
 }
 
 .avatar {
@@ -231,12 +253,12 @@ const stats = reactive({
 .user-info h1 {
   margin: 0;
   font-size: 24px;
-  color: #fff;
+  color: #333333;
 }
 
 .user-info p {
   margin: 4px 0 10px 0;
-  color: rgba(255, 255, 255, 0.8);
+  color: #333333;
 }
 
 .user-badge {
@@ -245,7 +267,7 @@ const stats = reactive({
   background: rgba(255, 255, 255, 0.2);
   border-radius: 20px;
   font-size: 12px;
-  color: #fff;
+  color: #333333;
 }
 
 .stats-section {
@@ -256,17 +278,12 @@ const stats = reactive({
 }
 
 .stat-card {
-  background: #FFFFFF;
+  background: white;
   padding: 20px;
   border-radius: 16px;
   text-align: center;
   box-shadow: 0 4px 12px rgba(74, 144, 226, 0.08);
   transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(74, 144, 226, 0.15);
 }
 
 .stat-icon {
@@ -323,10 +340,6 @@ const stats = reactive({
   transition: all 0.3s;
   width: 100%;
   text-align: left;
-}
-
-.menu-item:hover {
-  background: #F5F9FF;
 }
 
 .menu-item.danger:hover {

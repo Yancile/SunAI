@@ -204,7 +204,7 @@ export const useSessionStore = defineStore('session', () => {
       addMessage({
         role: 'assistant',
         type: 'text',
-        content: '嗨，我是 Sunny！☀️\n\n你的专属智能学习搭子，拍照解题、视频分析、日常问答我都行。随时叫我，我一直都在，快来试试吧！',
+        content: '嗨，我是 Sunny！☀️\n\n你的专属智能学习搭子，图片识别、视频分析、日常问答我都行。随时叫我，我一直都在，快来试试吧！',
         animate: true
       })
     }

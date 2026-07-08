@@ -29,6 +29,9 @@
             <p><strong>版本：</strong>1.0.0</p>
             <p><strong>技术栈：</strong>Vue 3 + Vite + TensorFlow.js</p>
             <p><strong>模型：</strong>智普 AI、MobileNet、COCO-SSD</p>
+            <p><strong>2026 智能学习助手：</strong>仅供学习交流使用</p>
+            <p><strong>作者：</strong>Yancy</p>
+            <p><strong>邮箱：</strong>sunbrust751@outlook.com</p>
           </div>
           <div class="about-decoration">
             <span class="sun-icon">☀️</span>
@@ -45,12 +48,12 @@
 import { setBackgroundImage, chatStore } from '../stores/chatStore'
 
 const backgroundImages = [
-  { value: '/backgroud.jpeg', label: '默认森林' },
+  { value: '/bg5.jpg', label: '默认' },
   { value: '/bg1.png', label: '背景1' },
   { value: '/bg2.jpg', label: '背景2' },
   { value: '/bg3.jpg', label: '背景3' },
   { value: '/bg4.jpg', label: '背景4' },
-  { value: '/bg5.jpg', label: '背景5' },
+  { value: '/backgroud.jpeg', label: '背景5' },
   { value: '/bg6.jpg', label: '背景6' },
   { value: '/bg7.jpg', label: '背景7' },
   { value: '/bg8.jpg', label: '背景8' },

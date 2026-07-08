@@ -6,7 +6,7 @@ export const chatStore = reactive({
   showCamera: false,
   cameraOn: false,
   themeColor: '#8b5cf6',
-  backgroundImage: '/backgroud.jpeg',
+  backgroundImage: '/bg5.jpg',
   modelStatus: {
     text: '未加载',
     image: '未加载',

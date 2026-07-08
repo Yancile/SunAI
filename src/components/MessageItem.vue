@@ -2,7 +2,7 @@
   <div :class="['message-item', { 'is-user': message.role === 'user', 'animate-in': message.animate }]">
     <div class="message-avatar">
       <img v-if="message.role !== 'user'" src="/sun.jpg" alt="Sunny" class="avatar-img" />
-      <span v-else>👤</span>
+      <img v-else src="/user_img.jpg" alt="用户" class="avatar-img" />
     </div>
     <div class="message-content">
       <div v-if="message.type === 'text'" :class="['text-message', { 'user-bubble': message.role === 'user' }]"
